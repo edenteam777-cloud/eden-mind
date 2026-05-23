@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.\\\\node_modules\\\\.bin\\\\tsc --noEmit)",
+      "Bash(netstat -ano)",
+      "Bash(npx kill-port *)",
+      "Bash(taskkill /F /PID 5916)",
+      "PowerShell(Stop-Process *)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000/cadastro\" -UseBasicParsing 2>&1 | Select-Object -ExpandProperty StatusCode)",
+      "PowerShell($r = try { Invoke-WebRequest -Uri \"http://localhost:3000/login\" -UseBasicParsing } catch { $_.Exception.Response }; $r.StatusCode)",
+      "Bash(git init *)"
+    ]
+  }
+}
