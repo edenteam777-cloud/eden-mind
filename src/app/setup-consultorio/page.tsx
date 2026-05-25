@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import EdenMindLogo from "@/components/EdenMindLogo";
 import PhoneInput from "@/components/PhoneInput";
-import { generateSlug } from "@/lib/supabase/consultorio";
+import { generateSlug } from "@/lib/slug";
 
 type FormData = {
   nome_consultorio: string;

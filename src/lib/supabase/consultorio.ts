@@ -1,4 +1,5 @@
 import { createClient } from "./server";
+export { generateSlug } from "@/lib/slug";
 
 export async function getConsultorio() {
   const supabase = await createClient();
@@ -35,13 +36,3 @@ export async function getConsultorioBySlug(slug: string) {
   return data ?? null;
 }
 
-export function generateSlug(nome: string): string {
-  return nome
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 50);
-}

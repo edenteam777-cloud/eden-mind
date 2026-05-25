@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Topbar from "@/components/Topbar";
@@ -8,6 +8,14 @@ import Link from "next/link";
 type PacienteItem = { id: string; nome: string; valor_sessao: number | null };
 
 export default function NovaSessaoPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: "2rem" }}>Carregando...</div>}>
+      <NovaSessaoForm />
+    </Suspense>
+  );
+}
+
+function NovaSessaoForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
