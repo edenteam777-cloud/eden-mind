@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import EdenMindLogo from "@/components/EdenMindLogo";
 
 const navGroups = [
   {
@@ -30,10 +31,18 @@ const navGroups = [
         href: "/sessoes", label: "Sessões",
         icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
       },
+      {
+        href: "/documentos", label: "Documentos",
+        icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+      },
+      {
+        href: "/anamneses", label: "Anamneses",
+        icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>,
+      },
     ],
   },
   {
-    label: "Financeiro",
+    label: "Gestão",
     items: [
       {
         href: "/financeiro", label: "Financeiro",
@@ -71,8 +80,8 @@ function SidebarContent({ consultorio, onSignOut, pathname }: {
     <nav style={{
       width: "var(--sidebar-w)",
       height: "100vh",
-      background: "var(--brand-800)",
-      borderRight: "1px solid rgb(255 255 255 / 0.06)",
+      background: "var(--surface)",
+      borderRight: "1px solid var(--border)",
       display: "flex",
       flexDirection: "column",
       padding: "1rem 0",
@@ -80,39 +89,41 @@ function SidebarContent({ consultorio, onSignOut, pathname }: {
       flexShrink: 0,
     }}>
       <div style={{ padding: "0 1rem 1rem", display: "flex", alignItems: "center", gap: "0.625rem" }}>
-        <div style={{
-          width: 34, height: 34, borderRadius: "var(--radius-sm)",
-          background: "var(--brand-500)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          flexShrink: 0, overflow: "hidden",
-        }}>
-          {consultorio?.logo_url ? (
-            <Image src={consultorio.logo_url} alt="" width={34} height={34} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
-          ) : (
-            <span style={{ color: "#fff", fontWeight: 700, fontSize: "0.6875rem" }}>{initials}</span>
-          )}
-        </div>
+        <EdenMindLogo size={28} />
         <div style={{ overflow: "hidden" }}>
-          <p style={{ color: "#fff", fontWeight: 600, fontSize: "0.8125rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {consultorio?.nome_consultorio ?? "Consultório"}
+          <p style={{ color: "var(--text-primary)", fontWeight: 700, fontSize: "0.9375rem", fontFamily: "var(--font-display)", letterSpacing: "-0.01em" }}>
+            Eden Mind
           </p>
-          <p style={{ color: "rgb(255 255 255 / 0.4)", fontSize: "0.6875rem" }}>Consultório</p>
         </div>
       </div>
 
-      <div style={{ borderTop: "1px solid rgb(255 255 255 / 0.08)", margin: "0 0.75rem 0.75rem" }} />
+      {consultorio && (
+        <div style={{ margin: "0 0.75rem 0.75rem", padding: "0.625rem 0.75rem", background: "var(--bg-subtle)", borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <div style={{
+            width: 28, height: 28, borderRadius: "var(--radius-sm)",
+            background: "var(--brand-100)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            flexShrink: 0, overflow: "hidden",
+          }}>
+            {consultorio.logo_url ? (
+              <Image src={consultorio.logo_url} alt="" width={28} height={28} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+            ) : (
+              <span style={{ color: "var(--brand-700)", fontWeight: 700, fontSize: "0.625rem" }}>{initials}</span>
+            )}
+          </div>
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.75rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {consultorio.nome_consultorio}
+          </p>
+        </div>
+      )}
+
+      <div style={{ borderTop: "1px solid var(--border)", margin: "0 0.75rem 0.75rem" }} />
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 0.5rem" }}>
         {navGroups.map((group, gi) => (
           <div key={gi} style={{ marginBottom: "0.75rem" }}>
             {group.label && (
-              <p style={{
-                fontSize: "0.6875rem", fontWeight: 600, color: "rgb(255 255 255 / 0.35)",
-                textTransform: "uppercase", letterSpacing: "0.06em",
-                padding: "0 0.5rem", marginBottom: "0.25rem",
-              }}>
-                {group.label}
-              </p>
+              <p className="nav-group-label">{group.label}</p>
             )}
             {group.items.map((item) => {
               const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -128,13 +139,13 @@ function SidebarContent({ consultorio, onSignOut, pathname }: {
       </div>
 
       <div style={{ padding: "0 0.5rem" }}>
-        <div style={{ borderTop: "1px solid rgb(255 255 255 / 0.08)", marginBottom: "0.5rem" }} />
+        <div style={{ borderTop: "1px solid var(--border)", marginBottom: "0.5rem" }} />
         <button
           onClick={onSignOut}
           className="nav-item"
-          style={{ fontFamily: "inherit" }}
+          style={{ fontFamily: "inherit", width: "100%", textAlign: "left" }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" style={{ flexShrink: 0 }}>
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <polyline points="16 17 21 12 16 7"/>
             <line x1="21" y1="12" x2="9" y2="12"/>
@@ -170,6 +181,10 @@ export default function Sidebar() {
     window.addEventListener("toggle-sidebar", handler);
     return () => window.removeEventListener("toggle-sidebar", handler);
   }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   async function handleSignOut() {
     const supabase = createClient();

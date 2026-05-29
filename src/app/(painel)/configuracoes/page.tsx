@@ -5,7 +5,7 @@ import Topbar from "@/components/Topbar";
 import FormCard from "@/components/FormCard";
 import PhoneInput from "@/components/PhoneInput";
 
-type Tab = "consultorio" | "horarios" | "financeiro" | "portal" | "notificacoes";
+type Tab = "consultorio" | "horarios" | "financeiro" | "portal" | "notificacoes" | "documentos" | "lgpd";
 
 type Config = {
   id: string;
@@ -98,6 +98,8 @@ export default function ConfiguracoesPage() {
     { key: "financeiro", label: "Financeiro" },
     { key: "portal", label: "Portal" },
     { key: "notificacoes", label: "Notificações" },
+    { key: "documentos", label: "Documentos" },
+    { key: "lgpd", label: "LGPD e Conformidade" },
   ];
 
   if (!config) return (
@@ -280,7 +282,53 @@ export default function ConfiguracoesPage() {
           </FormCard>
         )}
 
-        {tab !== "notificacoes" && (
+        {tab === "documentos" && (
+          <FormCard title="Templates de documentos">
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
+                Gerencie os modelos de recibos, atestados, declarações e outros documentos do seu consultório.
+              </p>
+              <a href="/documentos/templates" className="btn btn-secondary" style={{ width: "fit-content" }}>
+                Gerenciar templates →
+              </a>
+            </div>
+          </FormCard>
+        )}
+
+        {tab === "lgpd" && (
+          <FormCard title="LGPD e Conformidade">
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.875rem", padding: "1rem", background: "var(--sage-50)", borderRadius: "var(--radius)", border: "1px solid var(--sage-100)" }}>
+                <span style={{ fontSize: "1.25rem" }}>✓</span>
+                <div>
+                  <p style={{ fontWeight: 600, marginBottom: "0.25rem", color: "var(--sage-700)" }}>Em conformidade</p>
+                  <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
+                    CFP Resolução 06/2019 (documentos psicológicos) e CFP Resolução 09/2024 (uso de IA em psicologia).
+                  </p>
+                </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.875rem 1rem", background: "var(--bg-subtle)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
+                <div>
+                  <p style={{ fontWeight: 500, fontSize: "0.875rem" }}>Usar IA para sugerir notas clínicas</p>
+                  <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>Em breve — integração futura conforme CFP 09/2024</p>
+                </div>
+                <input type="checkbox" disabled style={{ opacity: 0.4 }} />
+              </div>
+              <hr className="divider" />
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                <p style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-secondary)" }}>Direitos LGPD</p>
+                <button className="btn btn-secondary" style={{ width: "fit-content" }}>
+                  Exportar todos os dados do consultório
+                </button>
+                <button className="btn btn-secondary" style={{ width: "fit-content", color: "var(--danger)" }}>
+                  Solicitar exclusão de dados de paciente
+                </button>
+              </div>
+            </div>
+          </FormCard>
+        )}
+
+        {tab !== "notificacoes" && tab !== "documentos" && tab !== "lgpd" && (
           <div style={{ marginTop: "1.25rem", display: "flex", alignItems: "center", gap: "0.75rem", justifyContent: "flex-end" }}>
             {saved && <span style={{ fontSize: "0.875rem", color: "var(--success)" }}>✓ Salvo com sucesso!</span>}
             <button className="btn btn-primary" onClick={handleSave} disabled={loading}>

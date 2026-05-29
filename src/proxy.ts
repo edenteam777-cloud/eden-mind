@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PAINEL_PREFIXES = [
   "/dashboard", "/agenda", "/pacientes", "/sessoes",
+  "/documentos", "/anamneses",
   "/financeiro", "/relatorios", "/configuracoes",
 ];
 

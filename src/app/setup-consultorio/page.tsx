@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import EdenMindLogo from "@/components/EdenMindLogo";
 import PhoneInput from "@/components/PhoneInput";
 import { generateSlug } from "@/lib/slug";
+import { criarTemplatesPadrao } from "@/lib/templates-padrao";
 
 type FormData = {
   nome_consultorio: string;
@@ -97,6 +98,8 @@ export default function SetupConsultorioPage() {
         { id: user.id, consultorio_id: consultorio!.id, role: "admin" },
         { onConflict: "id" }
       );
+
+      await criarTemplatesPadrao(consultorio!.id, supabase);
 
       router.push("/dashboard");
     } catch (e: unknown) {

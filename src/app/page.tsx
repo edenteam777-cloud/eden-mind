@@ -26,7 +26,7 @@ export default function HomePage() {
             lineHeight: 1.6,
           }}
         >
-          Gestão completa para quem cuida da mente
+          Um sistema sereno para quem cuida da mente.
         </p>
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
           <Link href="/login" className="btn btn-primary" style={{ padding: "0.75rem 2rem", fontSize: "1rem" }}>

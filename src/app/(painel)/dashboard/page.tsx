@@ -37,6 +37,11 @@ export default async function DashboardPage() {
     d.setDate(d.getDate() - 21);
     return d.toISOString().split("T")[0];
   })();
+  const prazoTarefaData = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    return d.toISOString().split("T")[0];
+  })();
 
   const [
     { data: sessoesHoje },
@@ -44,12 +49,18 @@ export default async function DashboardPage() {
     { data: transacoes },
     { count: totalPacientes },
     { data: emRisco },
+    { count: anamnesesPendentes },
+    { count: tarefasVencendo },
+    { count: docsPendentes },
   ] = await Promise.all([
     supabase.from("sessoes").select("id, hora, status, modalidade, pacientes(nome)").eq("consultorio_id", cid).eq("data", hoje).order("hora"),
     supabase.from("sessoes").select("id, data, status, valor, pago").eq("consultorio_id", cid).gte("data", inicioMes).lte("data", hoje),
     supabase.from("transacoes").select("tipo, valor, data").eq("consultorio_id", cid).gte("data", inicioMes),
     supabase.from("pacientes").select("id", { count: "exact", head: true }).eq("consultorio_id", cid).eq("status", "ativo"),
     supabase.from("pacientes").select("id, nome, ultima_sessao, created_at").eq("consultorio_id", cid).eq("status", "ativo").or(`ultima_sessao.lt.${riscoData},and(ultima_sessao.is.null,created_at.lt.${riscoData})`).limit(5),
+    supabase.from("anamneses").select("id", { count: "exact", head: true }).eq("consultorio_id", cid).eq("status", "enviada"),
+    supabase.from("tarefas_terapeuticas").select("id", { count: "exact", head: true }).eq("consultorio_id", cid).eq("concluida", false).not("prazo", "is", null).lte("prazo", prazoTarefaData),
+    supabase.from("sessoes").select("id", { count: "exact", head: true }).eq("consultorio_id", cid).eq("status", "realizada").eq("pago", false).gte("data", inicioMes),
   ]);
 
   const receita = (transacoes ?? []).filter((t) => t.tipo === "receita").reduce((s, t) => s + Number(t.valor), 0);
@@ -63,7 +74,6 @@ export default async function DashboardPage() {
 
   const sessoesHojeCount = sessoesHoje?.filter((s) => ["agendada", "confirmada"].includes(s.status)).length ?? 0;
 
-  // Revenue by day of week (current week)
   const dayNames = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const revenueByDay = dayNames.map((name, i) => {
     const d = new Date(semanaStart + "T00:00:00");
@@ -82,6 +92,12 @@ export default async function DashboardPage() {
 
   const isWelcome = (totalPacientes ?? 0) === 0 && (sessoesMes ?? []).length === 0;
 
+  const alertas = [
+    anamnesesPendentes ? { label: `${anamnesesPendentes} anamnese${anamnesesPendentes > 1 ? "s" : ""} aguardando resposta`, href: "/anamneses", cor: "var(--brand-700)" } : null,
+    tarefasVencendo ? { label: `${tarefasVencendo} tarefa${tarefasVencendo > 1 ? "s" : ""} vencendo em breve`, href: "/pacientes", cor: "var(--sand-600)" } : null,
+    docsPendentes ? { label: `${docsPendentes} sessão${docsPendentes > 1 ? "ões" : ""} com pagamento pendente`, href: "/financeiro", cor: "var(--danger)" } : null,
+  ].filter(Boolean) as { label: string; href: string; cor: string }[];
+
   return (
     <div>
       <Topbar
@@ -89,6 +105,35 @@ export default async function DashboardPage() {
         subtitle="Visão geral do seu consultório"
       />
       <div style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        {alertas.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            {alertas.map((alerta) => (
+              <Link
+                key={alerta.href + alerta.label}
+                href={alerta.href}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.75rem",
+                  padding: "0.75rem 1rem",
+                  background: "var(--surface)",
+                  border: `1px solid var(--border)`,
+                  borderLeft: `3px solid ${alerta.cor}`,
+                  borderRadius: "var(--radius)",
+                  fontSize: "0.875rem",
+                  color: "var(--text-primary)",
+                  textDecoration: "none",
+                  fontWeight: 500,
+                }}
+              >
+                <span style={{ color: alerta.cor, fontSize: "1rem" }}>●</span>
+                {alerta.label}
+                <span style={{ marginLeft: "auto", color: "var(--text-muted)", fontSize: "0.8125rem" }}>Ver →</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
         {isWelcome ? (
           <div className="card" style={{ padding: "2rem", textAlign: "center" }}>
             <p style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>🌱</p>
